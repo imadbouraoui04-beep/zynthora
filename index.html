@@ -579,6 +579,35 @@ alert(arabic?"تم النسخ!":"Copied!");
 }
 
 </script>
-
+<script>
+async function generate(){
+  const val = id => document.getElementById(id).value.trim();
+  const product = val("product"), problem = val("benefit"), audience = val("audience");
+  if(!product || !problem || !audience){
+    alert(arabic ? "يرجى ملء جميع المعلومات أولا" : "Please fill in all fields first.");
+    return;
+  }
+  const btn = document.getElementById("generateBtn");
+  const out = document.getElementById("output");
+  const box = document.getElementById("result");
+  btn.disabled = true;
+  out.textContent = arabic ? "جارٍ الإنشاء..." : "Generating...";
+  box.style.display = "block";
+  try{
+    const res = await fetch("https://zynthora-ai.imadbouraoui04.workers.dev", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({product, problem, audience, type: val("type"), lang: arabic ? "ar" : "en"})
+    });
+    const data = await res.json();
+    if(!res.ok || !data.result) throw new Error();
+    out.textContent = data.result;
+  }catch(e){
+    out.textContent = arabic ? "تعذر الاتصال، حاول مجدداً." : "Connection failed, try again.";
+  }
+  btn.disabled = false;
+  box.scrollIntoView({behavior: "smooth"});
+}
+</script>
 </body>
 </html>
